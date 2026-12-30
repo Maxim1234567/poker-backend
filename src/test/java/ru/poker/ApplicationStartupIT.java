@@ -42,7 +42,8 @@ class ApplicationStartupIT {
         probe(LIVE, 200, "UP");
         probe(READY, 200, "UP");
         assertThat(get("/actuator/env").statusCode()).isEqualTo(403);
-        assertThat(get("/api/v1/me").statusCode()).isEqualTo(403);
+        // С BE-02 открытый /me без cookie отвечает контрактным 401 UNAUTHENTICATED.
+        assertThat(get("/api/v1/me").statusCode()).isEqualTo(401);
     }
 
     @Test

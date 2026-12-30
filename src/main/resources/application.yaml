@@ -7,6 +7,10 @@ spring:
     name: poker-backend
   lifecycle:
     timeout-per-shutdown-phase: 25s
+  jackson:
+    deserialization:
+      # Лишние поля в запросах запрещены OpenAPI-контрактом.
+      fail-on-unknown-properties: true
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -42,3 +46,8 @@ poker:
     # Может переопределяться переменными окружения без пересборки.
     guest-initial-chips: ${GUEST_INITIAL_CHIPS:10000}
     system-issue-actor: ${SYSTEM_ISSUE_ACTOR:system:guest-issue}
+  session:
+    # Единственный Origin, от которого принимаются изменяющие запросы.
+    trusted-origin: ${TRUSTED_ORIGIN:https://poker.test}
+    # В рабочем контуре cookie обязательно Secure; отключать можно только в локальном HTTP-тесте.
+    cookie-secure: ${COOKIE_SECURE:true}
