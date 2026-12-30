@@ -28,6 +28,8 @@ dependencies {
     // Все тесты находятся в стандартном каталоге src/test и имеют отдельный classpath.
     testImplementation bootBom
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.springframework:spring-test'
+    testImplementation 'org.springframework.boot:spring-boot-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'org.assertj:assertj-core'
     testImplementation 'org.awaitility:awaitility'
