@@ -1,0 +1,8 @@
+# Текст хранится в Git с LF, включая исполняемый сценарий Gradle для Linux.
+* text=auto eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Не преобразовывать байты Gradle Wrapper.
+*.jar binary

@@ -6,10 +6,7 @@ build/
 .kotlin
 
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -41,3 +38,25 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+# Локальные журналы, дампы JVM и временные файлы
+logs/
+*.log
+*.hprof
+*.tmp
+*.swp
+Thumbs.db
+
+# Локальные настройки и секреты. Шаблоны без значений можно публиковать.
+.env
+.env.*
+!.env.example
+TOKEN-GIT-HUB.txt
+secrets/
+application-local.yml
+application-local.yaml
+application-local.properties
+*.key
+*.pem
+*.p12
+*.jks
