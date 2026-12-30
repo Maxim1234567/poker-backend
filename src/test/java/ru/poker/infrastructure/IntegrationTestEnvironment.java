@@ -27,7 +27,8 @@ public final class IntegrationTestEnvironment implements AutoCloseable {
     public GenericContainer<?> backend(String password) {
         return new GenericContainer<>("gradle:8.14.3-jdk21")
                 .withNetwork(network).withExposedPorts(8080)
-                .withCopyFileToContainer(MountableFile.forHostPath(System.getProperty("backend.jar")), "/tmp/backend.jar")
+                .withCopyFileToContainer(
+                        MountableFile.forHostPath(System.getProperty("backend.jar")), "/tmp/backend.jar")
                 .withCommand("java", "-jar", "/tmp/backend.jar")
                 .withEnv("DB_URL", "jdbc:postgresql://postgres:5432/poker")
                 .withEnv("DB_USERNAME", "poker_app").withEnv("DB_PASSWORD", password)
@@ -51,8 +52,11 @@ public final class IntegrationTestEnvironment implements AutoCloseable {
 
     /** Не полагаемся на логи Flyway: проверяем владельца реальной таблицы истории. */
     public String historyOwner() throws SQLException {
-        try (var connection = db.createConnection(""); var statement = connection.createStatement();
-             var rows = statement.executeQuery("SELECT tableowner FROM pg_tables WHERE schemaname='public' AND tablename='flyway_schema_history'")) {
+        final String query = "SELECT tableowner FROM pg_tables " +
+                "WHERE schemaname='public' AND tablename='flyway_schema_history'";
+        try (var connection = db.createConnection("");
+             var statement = connection.createStatement();
+             var rows = statement.executeQuery(query)) {
             return rows.next() ? rows.getString(1) : null;
         }
     }

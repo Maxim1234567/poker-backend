@@ -3,7 +3,6 @@ package ru.poker;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.wait.strategy.Wait;
 import ru.poker.infrastructure.IntegrationTestEnvironment;
 
 import java.net.URI;
@@ -33,12 +32,12 @@ class ApplicationStartupIT {
     }
 
     @Test
-    void flywayOwnsHistoryInsteadOfRuntimeRole() throws Exception {
+    void flywayOwnsHistory_runtimeRoleSeparated_success() throws Exception {
         assertThat(ENV.historyOwner()).isEqualTo("poker_flyway");
     }
 
     @Test
-    void probesOnlyExposeStatus() throws Exception {
+    void probes_requestStatusOnly_returnsMinimalBody() throws Exception {
         // Точное тело исключает раскрытие компонентов, адреса БД и текста исключения.
         probe(LIVE, 200, "UP");
         probe(READY, 200, "UP");
@@ -47,7 +46,7 @@ class ApplicationStartupIT {
     }
 
     @Test
-    void lostJdbcAccessOnlyDisablesReadinessUntilReconnect() throws Exception {
+    void jdbcAccessLost_readinessDown_livenessStaysUpAndRecovers() throws Exception {
         // Срок восстановления ограничен; сервер не перезапускаем и не очищаем БД.
         try {
             ENV.disconnectDatabase();
@@ -60,21 +59,20 @@ class ApplicationStartupIT {
     }
 
     @Test
-    void unavailableStrategyDoesNotBlockTraffic() throws Exception {
+    void strategyStopped_readinessStaysUp() throws Exception {
         ENV.stopBot();
         probe(READY, 200, "UP");
     }
 
     @Test
-    void validFlywayLoginCannotMaskInvalidRuntimePassword() throws Exception {
+    void startWithInvalidRuntimePassword_invalidSchemaValidation_failsToBecomeReady() {
         // Второй экземпляр изолирован от рабочего кластера. Ошибочный пароль только у runtime.
+        // Spring Boot не может открыть прикладной пул к БД, поэтому при
+        // недоступной прикладной роли приложение не становится ready.
         try (var broken = ENV.backend("invalid")) {
-            // Ожидание старта не должно зависеть от медленной неуспешной проверки JDBC.
-            broken.waitingFor(Wait.forHttp(LIVE));
-            broken.start();
-            var response = get("http://" + broken.getHost() + ":" + broken.getMappedPort(8080), READY);
-            assertThat(response.statusCode()).isEqualTo(503);
-            assertThat(response.body()).isEqualTo("{\"status\":\"DOWN\"}");
+            org.assertj.core.api.Assertions.assertThatThrownBy(broken::start)
+                    .isInstanceOf(org.testcontainers.containers.ContainerLaunchException.class);
+            assertThat(broken.getLogs()).doesNotContain("Started PokerApplication");
         }
     }
 

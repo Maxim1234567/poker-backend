@@ -35,3 +35,10 @@ management:
     group:
       readiness.include: readinessState,db
       liveness.include: livenessState
+
+poker:
+  ledger:
+    # Стартовый баланс нового гостя и системное имя команды выпуска.
+    # Может переопределяться переменными окружения без пересборки.
+    guest-initial-chips: ${GUEST_INITIAL_CHIPS:10000}
+    system-issue-actor: ${SYSTEM_ISSUE_ACTOR:system:guest-issue}
