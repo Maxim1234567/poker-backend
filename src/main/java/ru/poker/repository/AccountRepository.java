@@ -32,6 +32,8 @@ public class AccountRepository {
             """;
     private static final String LOCK_BY_ID_SQL = "SELECT * FROM account WHERE id = :id FOR UPDATE";
     private static final String SELECT_BY_KIND_SQL = "SELECT * FROM account WHERE kind = :kind";
+    private static final String SELECT_WALLET_BY_GUEST_SQL =
+            "SELECT * FROM account WHERE kind = 'WALLET' AND guest_id = :guestId";
     private static final String UPDATE_BALANCE_SQL = """
             UPDATE account SET balance = :newBalance
              WHERE id = :id AND balance = :expectedBalance
@@ -63,6 +65,11 @@ public class AccountRepository {
     public Optional<AccountEntity> findByKind(final AccountKind kind) {
         final MapSqlParameterSource params = new MapSqlParameterSource("kind", kind.code());
         return jdbc.query(SELECT_BY_KIND_SQL, params, ROW_MAPPER).stream().findFirst();
+    }
+
+    public Optional<AccountEntity> findWalletByGuestId(final UUID guestId) {
+        final MapSqlParameterSource params = new MapSqlParameterSource("guestId", guestId);
+        return jdbc.query(SELECT_WALLET_BY_GUEST_SQL, params, ROW_MAPPER).stream().findFirst();
     }
 
     public int updateBalance(final UUID id, final long newBalance, final long expectedBalance) {

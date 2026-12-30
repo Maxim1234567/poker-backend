@@ -75,7 +75,7 @@ public class GuestServiceImpl implements GuestService {
     }
 
     private String normalizeNickname(final String rawNickname) {
-        final String nickname = rawNickname == null ? "" : rawNickname.trim();
+        final String nickname = rawNickname == null ? "" : rawNickname.strip();
         if (nickname.isEmpty()) {
             throw new InvalidNicknameException("Ник не может быть пустым");
         }

@@ -33,6 +33,9 @@ public final class IntegrationTestEnvironment implements AutoCloseable {
                 .withEnv("DB_URL", "jdbc:postgresql://postgres:5432/poker")
                 .withEnv("DB_USERNAME", "poker_app").withEnv("DB_PASSWORD", password)
                 .withEnv("FLYWAY_USERNAME", "poker_flyway").withEnv("FLYWAY_PASSWORD", migrationPassword)
+                .withEnv("TRUSTED_ORIGIN", "https://poker.test")
+                // Тестовый HTTP-контейнер работает без TLS; production-конфигурация оставляет Secure=true.
+                .withEnv("COOKIE_SECURE", "false")
                 .withEnv("BOT_URL", "http://bot:8080/internal/v1/decisions")
                 .waitingFor(Wait.forHttp("/actuator/health/readiness").withStartupTimeout(Duration.ofSeconds(90)));
     }
@@ -48,6 +51,11 @@ public final class IntegrationTestEnvironment implements AutoCloseable {
 
     public String baseUrl() {
         return "http://" + server.getHost() + ":" + server.getMappedPort(8080);
+    }
+
+    /** Подключение администратора тестовой БД для независимой проверки состояния. */
+    public java.sql.Connection adminConnection() throws SQLException {
+        return db.createConnection("");
     }
 
     /** Не полагаемся на логи Flyway: проверяем владельца реальной таблицы истории. */
